@@ -1,0 +1,110 @@
+:root{ --paper:#f7f0e0; --paper2:#f1e7d0; --gold:#e9c46a; }
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;overscroll-behavior:none}
+body{
+  font-family:Georgia,'Times New Roman',serif;color:#2a2622;
+  background:radial-gradient(ellipse at 50% 35%,#3b4880 0%,#1c2245 60%,#0e1230 100%);
+  display:flex;flex-direction:column;height:100vh;height:100svh;
+  user-select:none;-webkit-user-select:none;
+}
+
+/* ---------- pantalla de carga ---------- */
+#loader{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;
+  color:#e8e3f5;font-size:15px;background:#1c2245;transition:opacity .5s}
+#loader.done{opacity:0;pointer-events:none}
+.spin{width:38px;height:38px;border-radius:50%;border:3px solid rgba(255,255,255,.2);border-top-color:var(--gold);animation:sp .9s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+
+/* ---------- nieve ---------- */
+.snow{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden;contain:strict}
+.snow i{position:absolute;top:-10px;border-radius:50%;background:#fff;animation:fall linear infinite;will-change:transform}
+@keyframes fall{to{transform:translate3d(var(--x),105vh,0)}}
+body.busy .snow i{animation-play-state:paused}
+
+/* ---------- escenario + cámara ---------- */
+#stage{position:relative;z-index:1;flex:1 1 auto;width:100%;overflow:hidden;touch-action:none;cursor:grab}
+#cam{position:absolute;left:0;top:0;width:800px;height:580px;transform-origin:0 0;will-change:transform}
+#book{position:absolute;inset:0;-webkit-perspective:2400px;perspective:2400px}
+
+/* tapas */
+.board{position:absolute;top:-9px;height:598px;width:409px;background:linear-gradient(135deg,#34417a,#222b58);
+  box-shadow:0 18px 30px rgba(0,0,0,.45);transition:opacity .35s}
+#boardL{left:-9px;border-radius:12px 3px 3px 12px}
+#boardR{left:400px;border-radius:3px 12px 12px 3px}
+.board.off{opacity:0}
+
+/* canto de hojas */
+.edges{position:absolute;top:2px;height:576px;width:6px;transition:opacity .35s;
+  background:repeating-linear-gradient(to right,#efe5cd 0 1px,#d6c8a8 1px 2px)}
+#edgesL{left:-5px;border-radius:3px 0 0 3px}
+#edgesR{left:799px;border-radius:0 3px 3px 0}
+.edges.off{opacity:0}
+
+/* ---------- hojas ---------- */
+.leaf{position:absolute;left:400px;top:0;width:400px;height:580px;
+  -webkit-transform-origin:0 50%;transform-origin:0 50%;
+  -webkit-transform-style:preserve-3d;transform-style:preserve-3d;--s:0}
+.leaf.moving{will-change:transform}
+.face{position:absolute;inset:0;overflow:hidden;
+  -webkit-backface-visibility:hidden;backface-visibility:hidden;
+  background:
+    radial-gradient(ellipse at 25% 12%,rgba(255,255,255,.55),transparent 60%),
+    radial-gradient(ellipse at 85% 92%,rgba(160,130,80,.16),transparent 55%),
+    var(--paper)}
+.front{-webkit-transform:translateZ(.5px);transform:translateZ(.5px);border-radius:2px 8px 8px 2px}
+.back{-webkit-transform:rotateY(180deg) translateZ(.5px);transform:rotateY(180deg) translateZ(.5px);
+  border-radius:8px 2px 2px 8px;background-color:var(--paper2)}
+
+/* FIX iPhone/Safari: además de backface-visibility, se muestra solo la cara correcta
+   según el ángulo de la hoja (Safari ignora backface-visibility en algunos casos con imágenes) */
+.leaf .back{visibility:hidden}
+.leaf.half .back{visibility:visible}
+.leaf.half .front{visibility:hidden}
+
+/* textura de papel solo cuando la hoja no tiene imagen */
+.face::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.35;mix-blend-mode:multiply;z-index:0;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .38 0 0 0 0 .28 0 0 0 .35 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+.face.has-img{background:var(--paper)}
+.face.has-img::before{display:none}
+.face::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:5}
+.front::after{background:
+  linear-gradient(to right,rgba(60,40,20,.28) 0,rgba(60,40,20,.08) 5%,transparent 12%),
+  linear-gradient(to left,rgba(0,0,0,calc(var(--s)*.45)),rgba(255,255,255,calc(var(--s)*.18)) 45%,transparent 80%)}
+.back::after{background:
+  linear-gradient(to left,rgba(60,40,20,.28) 0,rgba(60,40,20,.08) 5%,transparent 12%),
+  linear-gradient(to right,rgba(0,0,0,calc(var(--s)*.4)),transparent 70%)}
+
+/* portada y contraportada */
+.cover,.bcover{background:radial-gradient(ellipse at 50% 20%,#46549c,#2e3a6b 55%,#1f2750)!important}
+.cover{border-radius:3px 10px 10px 3px}
+.bcover{border-radius:10px 3px 3px 10px}
+.cover::before,.bcover::before{display:none}
+
+/* imagen de cada página */
+.face img{position:absolute;inset:0;width:100%;height:100%;z-index:1;
+  object-fit:cover;            /* cambia a "contain" si no quieres que se recorte nada */
+  opacity:0;transition:opacity .3s;pointer-events:none;-webkit-user-drag:none}
+.face img.ok{opacity:1}
+
+/* sombra proyectada */
+#cast{position:absolute;top:0;width:400px;height:580px;pointer-events:none;opacity:0;z-index:49}
+#cast.r{left:400px;background:linear-gradient(to right,rgba(0,0,0,.55),transparent 75%)}
+#cast.l{left:0;background:linear-gradient(to left,rgba(0,0,0,.55),transparent 75%)}
+
+/* ---------- barra ---------- */
+.bar{position:relative;z-index:2;flex:0 0 auto;display:flex;align-items:center;justify-content:center;gap:12px;
+  padding:10px 12px calc(12px + env(safe-area-inset-bottom));color:#e8e3f5;font-size:14px}
+.bar button{width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.1);
+  color:#fff;font-size:22px;line-height:1;cursor:pointer;transition:transform .15s,opacity .2s}
+.bar button:active{transform:scale(.9)}
+.bar button:disabled{opacity:.3}
+.bar button:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+#view{font-size:17px}
+.mid{text-align:center;min-width:130px}
+.prog{width:100%;height:4px;border-radius:4px;background:rgba(255,255,255,.2);overflow:hidden;margin-top:6px}
+.prog div{height:100%;width:0;background:linear-gradient(90deg,var(--gold),#ff8a8a);transition:width .6s}
+.hint{position:absolute;z-index:5;left:50%;bottom:6%;transform:translateX(-50%);background:rgba(15,19,48,.85);color:#fff;
+  padding:8px 14px;border-radius:20px;font-size:13px;white-space:nowrap;pointer-events:none;opacity:0;animation:hint 2.6s ease-in-out 1.5s 2}
+@keyframes hint{0%,100%{opacity:0;transform:translate(-40%,0)}30%,70%{opacity:1;transform:translate(-60%,0)}}
+
+@media (prefers-reduced-motion:reduce){ .snow{display:none} }
