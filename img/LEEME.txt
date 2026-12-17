@@ -1,0 +1,3 @@
+Sube aqui las imagenes optimizadas (las que genera optimizar.html):
+portada.webp, 2.webp ... 33.webp  (y opcional contraportada.webp)
+Si alguna .webp no existe, el libro intenta cargar la .png con el mismo nombre.
